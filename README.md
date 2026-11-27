@@ -1,8 +1,8 @@
 # FridayFind — Black Friday deal finder
 
-[![Black Friday 2026](https://img.shields.io/badge/Black%20Friday-2026-yellow)](https://make.fun/c/black-friday-deal-finder-01)
-[![Competition](https://img.shields.io/badge/competition-black--friday--deal--finder--01-black)](https://make.fun/c/black-friday-deal-finder-01)
-[![Deals checked](https://img.shields.io/badge/deals%20checked-48%20on%2027%20Nov%202026-red)](https://make.fun/c/black-friday-deal-finder-01)
+[![make.fun · black-friday-deal-finder-01](https://make.fun/badge/black-friday-deal-finder-01.svg)](https://make.fun/bounty/black-friday-deal-finder-01?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
+[![rank](https://make.fun/badge/black-friday-deal-finder-01/adelbudi88-crypto/black-friday-deal-finder/rank.svg)](https://make.fun/bounty/black-friday-deal-finder-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
+[![reward](https://make.fun/badge/black-friday-deal-finder-01/adelbudi88-crypto/black-friday-deal-finder/reward.svg)](https://make.fun/bounty/black-friday-deal-finder-01?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 
 A real Black Friday & Cyber Monday deal finder. 48 deals, each found and
 price-checked on Friday 27 November 2026 at the store named on its row —
