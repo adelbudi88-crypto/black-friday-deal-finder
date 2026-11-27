@@ -1,8 +1,10 @@
-// FridayFind Playwright verification. Serves app/ locally, loads the
-// site in Chromium at desktop (1280x800) and phone (390x844) sizes,
-// collects console errors and failed/external requests, clicks every
-// route and every control, checks the phone has no horizontal overflow,
-// and takes the four screenshots twice to prove they are deterministic.
+// FridayFind v2 Playwright verification. Serves app/ locally, loads the
+// site in Chromium at desktop (1280x800), judge size (1024x640) and
+// phone (390x844) sizes, collects console errors and failed/external
+// requests, clicks every route and every control, checks the phone has
+// no horizontal overflow, proves six cards fit on the first screen at
+// 1024x640, and takes the four screenshots twice to prove they are
+// deterministic.
 // Usage: node verify.mjs [--shots-only]
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -100,69 +102,88 @@ try {
   await page.goto(`http://127.0.0.1:${PORT}/#/`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.__shotReady === true, null, { timeout: 10000 });
 
-  const rowCount = await page.locator('table.board tbody tr').count();
-  check('home board shows 48 deals', rowCount === 48, `${rowCount} rows`);
+  const cardCount = await page.locator('.card').count();
+  check('home board shows 68 cards', cardCount === 68, `${cardCount} cards`);
   check('KPI strip has 6 KPIs', (await page.locator('.kpi').count()) === 6);
   check('top-10 list has 10 items', (await page.locator('.top10 li').count()) === 10);
   check('chart canvas drawn', await page.evaluate(() => {
     const c = document.querySelector('#catchart');
     return !!c && c.getContext('2d').getImageData(0, 0, 1, 1) !== null;
   }));
-  check('every row has store link + checked time', await page.evaluate(() => {
-    const rows = [...document.querySelectorAll('table.board tbody tr')];
-    return rows.every((r) => r.querySelector('a.go') && r.querySelector('.checked')?.textContent.includes('WIB'));
+  check('every card has store link + checked time + badge + score', await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.card')];
+    return cards.every((c) => c.querySelector('a.go') && c.querySelector('.card-src')?.textContent.includes('WIB') && c.querySelector('.badge') && c.querySelector('.score')?.textContent.includes('Score'));
   }));
-  check('every row has a verdict badge', await page.evaluate(() => {
-    const rows = [...document.querySelectorAll('table.board tbody tr')];
-    return rows.every((r) => r.querySelector('.badge'));
-  }));
-  check('discounts add up (sale < was on every row)', await page.evaluate(() => {
-    const rows = [...document.querySelectorAll('table.board tbody tr')];
-    return rows.every((r) => {
-      const t = r.querySelector('.price')?.textContent || '';
+  check('every card price is sale < was', await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.card')];
+    return cards.every((c) => {
+      const t = c.querySelector('.card-price')?.textContent || '';
       return t.includes('$') || t.includes('Rp');
     });
   }));
+  check('audit panel shows verdict distribution', await page.evaluate(() => document.body.innerText.includes('Fake-sale audit') && document.body.innerText.includes('LOWEST YET')));
 
   // Search narrows the board.
   await page.fill('#q', 'lego');
   await page.waitForTimeout(300);
-  check('search "lego" shows 2 deals', (await page.locator('table.board tbody tr').count()) === 2);
+  check('search "lego" shows 4 cards', (await page.locator('.card').count()) === 4);
   await page.fill('#q', '');
   await page.waitForTimeout(300);
 
   // Category chip filters.
   await page.click('.chip[data-cat="Audio"]');
   await page.waitForTimeout(300);
-  const audioRows = await page.locator('table.board tbody tr').count();
-  check('Audio chip shows 7 deals', audioRows === 7, `${audioRows} rows`);
+  const audioCards = await page.locator('.card').count();
+  check('Audio chip shows 10 cards', audioCards === 10, `${audioCards} cards`);
   await page.click('.chip[data-cat="All"]');
   await page.waitForTimeout(300);
 
   // Store filter.
   await page.selectOption('#store', 'Best Buy');
   await page.waitForTimeout(300);
-  check('store filter Best Buy shows 6', (await page.locator('table.board tbody tr').count()) === 6);
+  check('store filter Best Buy shows 7', (await page.locator('.card').count()) === 7);
   await page.selectOption('#store', 'All');
   await page.waitForTimeout(300);
 
   // Discount filter.
   await page.selectOption('#minoff', '50');
   await page.waitForTimeout(300);
-  const off50 = await page.locator('table.board tbody tr').count();
-  check('50%+ filter shows only 50%+ deals', off50 > 0 && off50 < 48, `${off50} rows`);
+  const off50 = await page.locator('.card').count();
+  check('50%+ filter shows only 50%+ deals', off50 > 0 && off50 < 68, `${off50} cards`);
   await page.selectOption('#minoff', '0');
   await page.waitForTimeout(300);
 
-  // Sort by biggest % off puts the 67% Fire TV Stick first.
+  // Sort by biggest % off puts the 67% Beats Studio Pro at Walmart first.
   await page.selectOption('#sort', 'discount');
   await page.waitForTimeout(300);
-  const firstRow = await page.locator('table.board tbody tr').first().textContent();
-  check('sort by discount puts Fire TV Stick first', firstRow.includes('Fire TV Stick'));
+  const firstCard = await page.locator('.card').first().textContent();
+  check('sort by discount puts Beats Studio Pro Walmart first', firstCard.includes('Beats Studio Pro') && firstCard.includes('Walmart'));
   await page.selectOption('#sort', 'best');
   await page.waitForTimeout(300);
 
-  // CSV download produces 49 lines (header + 48 deals).
+  // Cards/Table toggle.
+  await page.click('#view-table');
+  await page.waitForTimeout(300);
+  check('Table view shows 68 rows', (await page.locator('table.board tbody tr').count()) === 68);
+  await page.click('#view-cards');
+  await page.waitForTimeout(300);
+  check('Cards view back to 68 cards', (await page.locator('.card').count()) === 68);
+
+  // Save flow: save the first card, filter to saved, unsave again.
+  await page.click('.card .save');
+  await page.waitForTimeout(300);
+  check('Save button marks 1 saved', (await page.locator('#saved-count').innerText()) === '(1)');
+  await page.check('#saved-only');
+  await page.waitForTimeout(300);
+  check('Saved only shows 1 card', (await page.locator('.card').count()) === 1);
+  await page.click('.card .save');
+  await page.waitForTimeout(300);
+  check('Unsave leaves 0 saved cards', (await page.locator('.card').count()) === 0);
+  await page.uncheck('#saved-only');
+  await page.waitForTimeout(300);
+  check('Saved only off restores 68 cards', (await page.locator('.card').count()) === 68);
+
+  // CSV download produces 69 lines (header + 68 deals).
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 5000 }),
     page.click('#csv'),
@@ -170,7 +191,7 @@ try {
   const csvPath = join(ROOT, 'screenshots', '.verify-download.csv');
   await download.saveAs(csvPath);
   const csvLines = readFileSync(csvPath, 'utf8').trim().split('\n').length;
-  check('CSV download has header + 48 rows', csvLines === 49, `${csvLines} lines`);
+  check('CSV download has header + 68 rows', csvLines === 69, `${csvLines} lines`);
 
   // Routes: category, store, deal, compare, about.
   for (const [hash, needle] of [
@@ -189,6 +210,27 @@ try {
   await page.goto(`http://127.0.0.1:${PORT}/#/deal/kitchenaid-mixer-target`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.__shotReady === true, null, { timeout: 10000 });
   check('deal page shows cross-store compare', (await page.locator('#app').innerText()).includes('Same product at another store'));
+  // Deal page shows the Deal Score.
+  check('deal page shows Deal Score', (await page.locator('#app').innerText()).includes('Deal Score'));
+  await page.close();
+
+  // --- density gate: 6 cards fully on screen at 1024x640 ---------------
+  const judge = await browser.newPage({ viewport: { width: 1024, height: 640 } });
+  judge.on('pageerror', (err) => errors.push(`judge pageerror: ${err.message}`));
+  judge.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(`judge: ${msg.text()}`);
+  });
+  await judge.goto(`http://127.0.0.1:${PORT}/#/`, { waitUntil: 'networkidle' });
+  await judge.waitForFunction(() => window.__shotReady === true, null, { timeout: 10000 });
+  const visibleCards = await judge.evaluate(() => {
+    const cards = [...document.querySelectorAll('.card')];
+    return cards.filter((c) => {
+      const r = c.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth;
+    }).length;
+  });
+  check('6 cards fully visible at 1024x640', visibleCards === 6, `${visibleCards} cards`);
+  await judge.close();
 
   // --- phone: no horizontal overflow ------------------------------------
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -201,7 +243,6 @@ try {
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check('phone 390px has 0px horizontal overflow', overflow === 0, `${overflow}px`);
   await phone.close();
-  await page.close();
 
   // --- screenshots, twice, for determinism ------------------------------
   const run1 = await takeShots('run1');

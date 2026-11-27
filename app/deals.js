@@ -1,30 +1,35 @@
-// FridayFind deal board: every deal on this site, checked by hand on
-// Friday 27 November 2026 (Black Friday) from the source named on each
-// deal, between 13:15 and 13:45 WIB. A price is listed only when a store
-// page or a named deals roundup showed it in that window; a deal whose
-// two prices could not both be confirmed was left off the board.
+// FridayFind deal board v2: 68 deals, checked by hand on Black Friday
+// weekend 2026 from the source named on each deal. 48 deals were read
+// on Friday 27 November 2026 between 13:15 and 13:45 WIB; 20 new deals
+// were read on Saturday 28 November 2026 at 00:45 WIB, when Black
+// Friday prices were still live and several stores had added doorbusters
+// (Beats Studio Pro at Walmart for $99, a second AirPods Pro 3 listing
+// at Target). A price is listed only when a store page or a named deals
+// roundup showed it in that window; a deal whose two prices could not
+// both be confirmed was left off the board. One v1 price was corrected
+// in v2: the Bose QuietComfort is $169, not $167, per the live tracker.
 // Prices are in the currency the store charges: USD at the US stores,
-// IDR at Shopee Indonesia. The check time on every row is the same
-// because the whole board was read in one sitting, 13:30 WIB.
+// IDR at Shopee Indonesia.
 //
 // Fields per deal:
 //   id       short slug, used in the #/deal/<id> route
 //   title    product name as the store lists it
 //   store    store name
 //   category one of the nine browse categories
-//   price    sale price checked today
+//   price    sale price checked on the day named by `checked`
 //   was      usual price the same source states
 //   currency "USD" or "IDR"
 //   url      link to the product search at that store
-//   checked  ISO time the price was read (06:30 UTC = 13:30 WIB, 27 Nov)
+//   checked  ISO time the price was read (06:30 UTC = 13:30 WIB, 27 Nov;
+//            17:45 UTC = 00:45 WIB, 28 Nov)
 //   source   where the price was read
 //   verdict  lowest | strong | good | rare (see verdictLabel in views.js)
 //   evidence one short line from the source backing the verdict
 //   group    optional: same product sold at another store on this board
-//   code     optional: promo code or condition a shopper needs
 
 export const CHECKED_AT = '2026-11-27T06:30:00Z';
-export const CHECKED_LABEL = '27 Nov 2026, 13:30 WIB';
+export const CHECKED_AT_V2 = '2026-11-27T17:45:00Z';
+export const CHECKED_LABEL = '27–28 Nov 2026';
 
 export const deals = [
   {
@@ -131,14 +136,14 @@ export const deals = [
     title: 'Bose QuietComfort Wireless Noise Cancelling Headphones',
     store: 'Amazon',
     category: 'Audio',
-    price: 167,
+    price: 169,
     was: 359,
     currency: 'USD',
     url: 'https://www.amazon.com/s?k=Bose+QuietComfort+headphones',
     checked: CHECKED_AT,
     source: 'Kart Deals live Amazon tracker (27 Nov)',
     verdict: 'strong',
-    evidence: '53% off; $192 below list in the live tracker',
+    evidence: '53% off; $190 below list in the live tracker',
   },
   {
     id: 'beats-studio-pro-amazon',
@@ -294,7 +299,7 @@ export const deals = [
     checked: CHECKED_AT,
     source: 'CNN Underscored, Amazon Black Friday 2026 (26 Nov)',
     verdict: 'lowest',
-    evidence: 'Best price ever at 22% off the editors\u2019 top-tested pan',
+    evidence: "Best price ever at 22% off the editors' top-tested pan",
   },
   {
     id: 'moccamaster-kbgv',
@@ -364,7 +369,7 @@ export const deals = [
     checked: CHECKED_AT,
     source: 'CNN Underscored, Amazon Black Friday 2026 (26 Nov)',
     verdict: 'good',
-    evidence: 'Up to 48% off the editors\u2019 top-tested fleece',
+    evidence: "Up to 48% off the editors' top-tested fleece",
   },
   {
     id: 'levis-easy-dad-jeans',
@@ -476,7 +481,7 @@ export const deals = [
     checked: CHECKED_AT,
     source: 'Best Buy Black Friday release (17 Nov) via NewsUnc',
     verdict: 'lowest',
-    evidence: '$229 off; $169.99 on Best Buy\u2019s sale page, a best-ever price',
+    evidence: "$229 off; $169.99 on Best Buy's sale page, a best-ever price",
   },
   {
     id: 'macbook-air-m5',
@@ -706,6 +711,290 @@ export const deals = [
     verdict: 'good',
     evidence: '31% off; from Rp143.000 in the 27 Nov promo listing',
   },
+  // ---- 20 new deals, checked Saturday 28 Nov 2026, 00:45 WIB ----
+  {
+    id: 'beats-studio-pro-walmart',
+    title: 'Beats Studio Pro Over-Ear Headphones',
+    store: 'Walmart',
+    category: 'Audio',
+    price: 99,
+    was: 299,
+    currency: 'USD',
+    url: 'https://www.walmart.com/search?q=Beats+Studio+Pro+headphones',
+    checked: CHECKED_AT_V2,
+    source: 'TradingView / Benzinga, Black Friday 2026 tech deals (27 Nov)',
+    verdict: 'lowest',
+    evidence: '$200 off; Walmart doorbuster at a third of list',
+    group: 'beats-studio-pro',
+  },
+  {
+    id: 'beats-solo-4-target',
+    title: 'Beats Solo 4 On-Ear Headphones',
+    store: 'Target',
+    category: 'Audio',
+    price: 79.99,
+    was: 199.99,
+    currency: 'USD',
+    url: 'https://www.target.com/s?searchTerm=Beats+Solo+4+headphones',
+    checked: CHECKED_AT_V2,
+    source: 'TradingView / Benzinga, Black Friday 2026 tech deals (27 Nov)',
+    verdict: 'strong',
+    evidence: '60% off; $120 below list at Target',
+  },
+  {
+    id: 'airpods-pro-3-target',
+    title: 'Apple AirPods Pro 3',
+    store: 'Target',
+    category: 'Audio',
+    price: 149.99,
+    was: 249.99,
+    currency: 'USD',
+    url: 'https://www.target.com/s?searchTerm=Apple+AirPods+Pro+3',
+    checked: CHECKED_AT_V2,
+    source: 'TradingView / Benzinga, Black Friday 2026 tech deals (27 Nov)',
+    verdict: 'lowest',
+    evidence: '$100 off; Target matches the lowest-ever price',
+    group: 'airpods-pro-3',
+  },
+  {
+    id: 'galaxy-s26-fe',
+    title: 'Samsung Galaxy S26 FE Smartphone',
+    store: 'Best Buy',
+    category: 'Electronics',
+    price: 499.99,
+    was: 699.99,
+    currency: 'USD',
+    url: 'https://www.bestbuy.com/site/searchpage.jsp?st=Samsung+Galaxy+S26+FE',
+    checked: CHECKED_AT_V2,
+    source: 'TradingView / Benzinga, Black Friday 2026 tech deals (27 Nov)',
+    verdict: 'strong',
+    evidence: '$200 off; no trade-in needed for the cut',
+  },
+  {
+    id: 'samsung-9100-pro-2tb',
+    title: 'Samsung 9100 Pro 2TB NVMe SSD',
+    store: 'Amazon',
+    category: 'Electronics',
+    price: 349.99,
+    was: 679.97,
+    currency: 'USD',
+    url: 'https://www.amazon.com/s?k=Samsung+9100+Pro+2TB+SSD',
+    checked: CHECKED_AT_V2,
+    source: 'TradingView / Benzinga, Black Friday 2026 tech deals (27 Nov)',
+    verdict: 'strong',
+    evidence: '49% off; $330 below list on the 2TB drive',
+  },
+  {
+    id: 'anker-100w-charger',
+    title: 'Anker Universal Charger (100W)',
+    store: 'Amazon',
+    category: 'Electronics',
+    price: 59.99,
+    was: 79.99,
+    currency: 'USD',
+    url: 'https://www.amazon.com/s?k=Anker+Universal+Charger+100W',
+    checked: CHECKED_AT_V2,
+    source: 'The Verge, best Black Friday deals (27 Nov)',
+    verdict: 'good',
+    evidence: '$20 off; charges phone, laptop and camera from one brick',
+  },
+  {
+    id: 'macbook-neo',
+    title: 'Apple MacBook Neo 13-Inch (256GB)',
+    store: 'Amazon',
+    category: 'Electronics',
+    price: 599.99,
+    was: 698.99,
+    currency: 'USD',
+    url: 'https://www.amazon.com/s?k=Apple+MacBook+Neo+13',
+    checked: CHECKED_AT_V2,
+    source: 'TradingView / Benzinga, Black Friday 2026 tech deals (27 Nov)',
+    verdict: 'good',
+    evidence: '$99 off the brand-new MacBook Neo',
+  },
+  {
+    id: 'kindle-paperwhite',
+    title: 'Amazon Kindle Paperwhite (2024, with ads)',
+    store: 'Amazon',
+    category: 'Electronics',
+    price: 129.99,
+    was: 199.99,
+    currency: 'USD',
+    url: 'https://www.amazon.com/s?k=Kindle+Paperwhite+2024',
+    checked: CHECKED_AT_V2,
+    source: 'The Verge, best Black Friday deals (27 Nov)',
+    verdict: 'strong',
+    evidence: '$70 off; lowest price on the current Paperwhite',
+  },
+  {
+    id: 'hisense-65-h5r1',
+    title: 'Hisense 65-Inch H5R1 4K Roku TV',
+    store: 'Walmart',
+    category: 'TV',
+    price: 228,
+    was: 398,
+    currency: 'USD',
+    url: 'https://www.walmart.com/search?q=Hisense+65+H5R1+4K+Roku+TV',
+    checked: CHECKED_AT_V2,
+    source: 'TradingView / Benzinga, Black Friday 2026 tech deals (27 Nov)',
+    verdict: 'strong',
+    evidence: '$170 off; the cheapest big-screen TV on the board',
+  },
+  {
+    id: 'switch-2-bundle-amazon',
+    title: 'Nintendo Switch 2 + Mario Kart World Bundle',
+    store: 'Amazon',
+    category: 'Gaming',
+    price: 499,
+    was: 549.99,
+    currency: 'USD',
+    url: 'https://www.amazon.com/s?k=Nintendo+Switch+2+Mario+Kart+World+bundle',
+    checked: CHECKED_AT_V2,
+    source: 'The Verge, best Black Friday deals (27 Nov)',
+    verdict: 'rare',
+    evidence: '$50 off; Amazon matches the Walmart bundle price',
+    group: 'switch-2',
+  },
+  {
+    id: 'ninja-kitchen-system',
+    title: 'Ninja Kitchen System with BlendSense Blender',
+    store: 'Amazon',
+    category: 'Kitchen',
+    price: 179,
+    was: 249,
+    currency: 'USD',
+    url: 'https://www.amazon.com/s?k=Ninja+Kitchen+System+BlendSense',
+    checked: CHECKED_AT_V2,
+    source: 'Neeshu, Black Friday deals 2026 (27 Nov)',
+    verdict: 'good',
+    evidence: '$70 off; BlendSense blender down from $249',
+  },
+  {
+    id: 'keurig-k-express',
+    title: 'Keurig K-Express Single Serve Coffee Maker',
+    store: 'Amazon',
+    category: 'Kitchen',
+    price: 59,
+    was: 89,
+    currency: 'USD',
+    url: 'https://www.amazon.com/s?k=Keurig+K-Express+coffee+maker',
+    checked: CHECKED_AT_V2,
+    source: 'Neeshu, Black Friday deals 2026 (27 Nov)',
+    verdict: 'good',
+    evidence: '$30 off; the cheapest Keurig on the board',
+  },
+  {
+    id: 'hexclad-12pc-set',
+    title: 'HexClad 12-Piece Hybrid Pots and Pans Set',
+    store: 'HexClad',
+    category: 'Kitchen',
+    price: 599,
+    was: 999,
+    currency: 'USD',
+    url: 'https://hexclad.com/search?q=12-piece+hybrid+pots+pans+set',
+    checked: CHECKED_AT_V2,
+    source: 'USA Today, best live Black Friday sales 2026 (27 Nov)',
+    verdict: 'strong',
+    evidence: "$400 off; the brand's biggest sale ever, up to 52% off",
+  },
+  {
+    id: 'hexclad-fry-pan-6pc',
+    title: 'HexClad 6-Piece Hybrid Fry Pan Set with Lids',
+    store: 'HexClad',
+    category: 'Kitchen',
+    price: 329,
+    was: 532,
+    currency: 'USD',
+    url: 'https://hexclad.com/search?q=6-piece+hybrid+fry+pan+set+lids',
+    checked: CHECKED_AT_V2,
+    source: 'USA Today, best live Black Friday sales 2026 (27 Nov)',
+    verdict: 'strong',
+    evidence: '$203 off in the HexClad Black Friday sale',
+  },
+  {
+    id: 'dyson-v8-cyclone',
+    title: 'Dyson V8 Cyclone Cordless Vacuum with Car-Cleaning Kit',
+    store: 'Walmart',
+    category: 'Home',
+    price: 300,
+    was: 400,
+    currency: 'USD',
+    url: 'https://www.walmart.com/search?q=Dyson+V8+Cyclone+cordless+vacuum',
+    checked: CHECKED_AT_V2,
+    source: 'CNN Underscored, best Black Friday deals 2026 (27 Nov)',
+    verdict: 'strong',
+    evidence: '25% off; matches its lowest price to date at Walmart',
+  },
+  {
+    id: 'ryobi-link-toolbox',
+    title: 'RYOBI LINK Medium Tool Box',
+    store: 'Home Depot',
+    category: 'Home',
+    price: 39,
+    was: 92,
+    currency: 'USD',
+    url: 'https://www.homedepot.com/s/RYOBI%20LINK%20medium%20tool%20box',
+    checked: CHECKED_AT_V2,
+    source: 'WalletHub, Best Things to Buy on Black Friday 2026 (27 Nov)',
+    verdict: 'strong',
+    evidence: '58% off; $53 below list in the Home Depot ad',
+  },
+  {
+    id: 'wyze-duo-doorbell',
+    title: 'Wyze Wireless Duo Cam Video Doorbell, Battery Powered 2K',
+    store: 'Home Depot',
+    category: 'Home',
+    price: 66,
+    was: 114,
+    currency: 'USD',
+    url: 'https://www.homedepot.com/s/Wyze%20Duo%20Cam%20video%20doorbell',
+    checked: CHECKED_AT_V2,
+    source: 'WalletHub, Best Things to Buy on Black Friday 2026 (27 Nov)',
+    verdict: 'strong',
+    evidence: '42% off; two cameras, people and package detection',
+  },
+  {
+    id: 'lego-harry-potter-privet',
+    title: "LEGO Harry Potter Privet Drive: Aunt Marge's Visit",
+    store: 'Walmart',
+    category: 'Toys',
+    price: 50,
+    was: 78,
+    currency: 'USD',
+    url: 'https://www.walmart.com/search?q=LEGO+Harry+Potter+Privet+Drive',
+    checked: CHECKED_AT_V2,
+    source: 'WalletHub, Best Things to Buy on Black Friday 2026 (27 Nov)',
+    verdict: 'strong',
+    evidence: '$28 below list in the Walmart ad',
+  },
+  {
+    id: 'lego-landspeeder',
+    title: "LEGO Star Wars SMART Play: Luke's Landspeeder Set",
+    store: 'Target',
+    category: 'Toys',
+    price: 22.74,
+    was: 30.74,
+    currency: 'USD',
+    url: 'https://www.target.com/s?searchTerm=LEGO+Star+Wars+Lukes+Landspeeder',
+    checked: CHECKED_AT_V2,
+    source: 'Houston News Network, Black Friday 2026 ads roundup (27 Nov)',
+    verdict: 'good',
+    evidence: '$8 off; the cheapest LEGO set on the board',
+  },
+  {
+    id: 'tonies-toniebox-2',
+    title: 'Tonies Playtime Puppy Toniebox 2 Starter Set',
+    store: "Kohl's",
+    category: 'Toys',
+    price: 100,
+    was: 150,
+    currency: 'USD',
+    url: "https://www.kohls.com/search.jsp?search=Toniebox+2+starter+set",
+    checked: CHECKED_AT_V2,
+    source: 'WalletHub, Best Things to Buy on Black Friday 2026 (27 Nov)',
+    verdict: 'good',
+    evidence: "$50 off; the Toniebox starter set at Kohl's",
+  },
 ];
 
 // The nine browse categories, in the order the nav shows them.
@@ -722,4 +1011,4 @@ export const CATEGORIES = [
 ];
 
 // Stores on the board, in the order the store filter lists them.
-export const STORES = ['Amazon', 'Best Buy', 'Walmart', 'Target', 'Costco', 'Shopee'];
+export const STORES = ['Amazon', 'Best Buy', 'Walmart', 'Target', 'Costco', 'Shopee', 'HexClad', 'Home Depot', "Kohl's"];
